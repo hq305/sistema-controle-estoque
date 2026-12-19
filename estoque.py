@@ -1,75 +1,36 @@
 import os
 import time
-import sqlite3
-
-pasta_dados = 'dados'
-banco = os.path.join(pasta_dados, 'estoque.db')
+import servico
 tempo_de_espera = 2
+
 
 
 def limpar_tela():
     os.system('cls' if os.name == 'nt' else 'clear')
 
-
-def conexao():
-    os.makedirs(pasta_dados, exist_ok=True)  # cria a pasta se ela não existir
-    conn = sqlite3.connect(banco)
-    cursor = conn.cursor()
-    return conn, cursor
-
-
-def criar_tabela():
-    conn, cursor = conexao()
-    cursor.execute('CREATE TABLE IF NOT EXISTS produtos(nome TEXT, preco REAL, quantidade INTEGER)')
-    conn.commit()
-    conn.close()
-
-
 def cadastro_produto():
     try:
-        produto = input("digite o nome do produto: ").strip()# remove espaços em branco
+        produto = input("digite o nome do produto: ")
         preco = float(input('digite o preço do produto: '))
         quantidade = int(input('digite a quantidade do produto: '))
     except ValueError:
         print('Digite um valor válido!')
         time.sleep(tempo_de_espera)
         return
-
-    if not produto:
-        print('O nome não pode ser vazio!')
-        time.sleep(tempo_de_espera)
-        return
-    if preco <= 0:
-        print('O preço deve ser maior que zero!')
-        time.sleep(tempo_de_espera)
-        return
-    if quantidade < 0:
-        print('A quantidade não pode ser negativa!')
-        time.sleep(tempo_de_espera)
-        return
-
-    conn, cursor = conexao()
-    cursor.execute("SELECT nome FROM produtos WHERE LOWER(nome) = LOWER(?)", (produto,))
-    if cursor.fetchone():
-        conn.close()
-        limpar_tela()
-        print('produto ja cadastrado!')
-    else:
-        cursor.execute("INSERT INTO produtos (nome, preco, quantidade) VALUES (?, ?, ?)",
-                       (produto, preco, quantidade))
-        conn.commit()
-        conn.close()
+    try:
+        servico.cadastrar_produto(produto, preco, quantidade)
         limpar_tela()
         print('produto cadastrado!')
+
+    except ValueError as e:
+        limpar_tela()
+        print(e)
     time.sleep(tempo_de_espera)
+        
 
-
+    
 def listar_produtos():
-    conn, cursor = conexao()
-    cursor.execute("SELECT * FROM produtos")
-    produtos_do_banco = cursor.fetchall()
-    conn.close()
-
+    produtos_do_banco = servico.listar_produtos()
     limpar_tela()
 
     if not produtos_do_banco:
@@ -232,7 +193,7 @@ def valor_total():
 
 
 def main():
-    criar_tabela()
+    servico.criar_tabela()
     while True:
         print('===== SISTEMA DE ESTOQUE =====')
         print('1 - Cadastrar produto')
