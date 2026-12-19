@@ -11,11 +11,13 @@ def conexao():
     cursor = conn.cursor()
     return conn, cursor
 
+
 def criar_tabela():
     conn, cursor = conexao()
     cursor.execute('CREATE TABLE IF NOT EXISTS produtos(nome TEXT, preco REAL, quantidade INTEGER)')
     conn.commit()
     conn.close()
+
 
 def cadastrar_produto(produto, preco, quantidade):
     produto = produto.strip()
@@ -32,11 +34,9 @@ def cadastrar_produto(produto, preco, quantidade):
     try:
         cursor.execute('SELECT nome FROM produtos WHERE LOWER(nome) = LOWER(?)', (produto,))
         if cursor.fetchone():
-            raise ValueError('Produto ja cadrastrado')
-        else:
-            cursor.execute('INSERT INTO produtos (nome, preco, quantidade) VALUES (?, ?, ?)',
-                       (produto, preco, quantidade))
-            conn.commit()      
+            raise ValueError('Produto ja cadastrado')
+        cursor.execute('INSERT INTO produtos (nome, preco, quantidade) VALUES (?, ?, ?)',(produto, preco, quantidade))
+        conn.commit()      
     finally:
         conn.close()
 
@@ -51,4 +51,61 @@ def listar_produtos():
         conn.close()
 
 
-def buscar_produto():
+def buscar_produto(nome):
+    nome = nome.strip()
+    conn, cursor = conexao()
+    try:
+        cursor.execute('SELECT nome, preco, quantidade FROM produtos WHERE LOWER(nome) = LOWER(?)', (nome,))
+        return cursor.fetchone()
+    finally:
+        conn.close()
+
+
+def adicionar_estoque(nome, quantidade):
+    nome = nome.strip()
+    if quantidade <= 0:
+        raise ValueError('A quantidade deve ser maior que zero!')
+    conn, cursor = conexao()
+    try:
+        cursor.execute('UPDATE produtos SET quantidade = quantidade + ? WHERE LOWER(nome) = LOWER(?)', (quantidade, nome))
+        if cursor.rowcount == 0:
+            raise ValueError('produto nao encontrado!')
+        conn.commit()
+        cursor.execute('SELECT nome, preco, quantidade FROM produtos WHERE LOWER(nome) = LOWER(?)', (nome,))
+        return cursor.fetchone()
+    finally:
+        conn.close()
+        
+
+def remover_estoque(nome, quantidade):
+    nome = nome.strip()
+    if quantidade <= 0:
+        raise ValueError('A quantidade deve ser maior que zero!')
+    conn, cursor = conexao()
+    try:
+        cursor.execute('SELECT quantidade FROM produtos WHERE LOWER(nome) = LOWER(?)',(nome,))
+        estoque = cursor.fetchone()
+        if estoque is None:
+            raise ValueError('produto nao encontrado!')
+        saldo = estoque[0]
+        
+        if saldo < quantidade:
+            raise ValueError('Estoque insuficiente!')
+        cursor.execute('UPDATE produtos SET quantidade = quantidade - ? WHERE LOWER(nome) = LOWER(?)', (quantidade, nome))
+        conn.commit()
+        cursor.execute('SELECT nome, preco, quantidade FROM produtos WHERE LOWER(nome) = LOWER(?)', (nome,))
+        return cursor.fetchone()
+        
+    finally:
+        conn.close()    
+
+
+def valor_total():
+    conn, cursor = conexao()
+    try:
+        cursor.execute("SELECT SUM(preco * quantidade) FROM produtos")
+        resultado = cursor.fetchone()
+        estoque_total = resultado[0] if resultado[0] is not None else 0
+        return estoque_total
+    finally:
+        conn.close()

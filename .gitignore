@@ -1,1 +1,4 @@
 dados/
+.venv/
+__pycache__/
+teste_manual.py

@@ -25,8 +25,7 @@ def cadastro_produto():
     except ValueError as e:
         limpar_tela()
         print(e)
-    time.sleep(tempo_de_espera)
-        
+    input("\nPressione Enter para voltar ao menu...")
 
     
 def listar_produtos():
@@ -48,12 +47,8 @@ def listar_produtos():
 
 def buscar_produto():
     limpar_tela()
-    busca = input("digite o nome do produto: ").strip()
-
-    conn, cursor = conexao()
-    cursor.execute("SELECT nome, preco, quantidade FROM produtos WHERE LOWER(nome) = LOWER(?)", (busca,))
-    resultado = cursor.fetchone()
-    conn.close()
+    busca = input("digite o nome do produto: ")
+    resultado = servico.buscar_produto(busca)
 
     limpar_tela()
     if resultado:
@@ -72,14 +67,10 @@ def buscar_produto():
 
 def adicionar_estoque():
     limpar_tela()
-    nome = input('Digite o nome do produto que voce deseja adicionar: ').strip()
-
-    conn, cursor = conexao()
-    cursor.execute("SELECT nome, quantidade FROM produtos WHERE LOWER(nome) = LOWER(?)", (nome,))
-    resultado = cursor.fetchone()
+    nome = input('Digite o nome do produto que voce deseja adicionar: ')
+    resultado = servico.buscar_produto(nome)
 
     if not resultado:
-        conn.close()
         limpar_tela()
         print("produto nao encontrado!")
         time.sleep(tempo_de_espera)
@@ -88,49 +79,36 @@ def adicionar_estoque():
     limpar_tela()
     print('Produto encontrado!')
     print(f'Produto: {resultado[0]}')
-    print(f'Estoque atual: {resultado[1]}')
+    print(f'Estoque atual: {resultado[2]}')
     print()
 
     try:
         estoque = int(input('digite a quantidade que deseja adicionar: '))
     except ValueError:
-        conn.close()
         limpar_tela()
         print('Digite um valor válido!')
         time.sleep(tempo_de_espera)
         return
-
-    if estoque <= 0:
-        conn.close()
+    try:
+        atualizado = servico.adicionar_estoque(nome, estoque)
         limpar_tela()
-        print('A quantidade deve ser maior que zero!')
-        time.sleep(tempo_de_espera)
-        return
-
-    cursor.execute("UPDATE produtos SET quantidade = quantidade + ? WHERE LOWER(nome) = LOWER(?)",
-                   (estoque, nome))
-    conn.commit()
-    conn.close()
-
-    limpar_tela()
-    print('estoque atualizado!')
-    print()
-    print(f"produto: {resultado[0]}")
-    print(f"estoque: {resultado[1] + estoque}")
-    print()
-    time.sleep(tempo_de_espera)
-
-
+        print('estoque atualizado!')
+        print()
+        print(f"produto: {atualizado[0]}")
+        print(f"estoque: {atualizado[2]}")
+        print()
+        
+    except ValueError as e:
+        limpar_tela()
+        print(e)
+    input("\nPressione Enter para voltar ao menu...")
+         
 def remover_estoque():
     limpar_tela()
-    nome = input('Digite o nome do produto que voce deseja remover: ').strip()
-
-    conn, cursor = conexao()
-    cursor.execute("SELECT nome, quantidade FROM produtos WHERE LOWER(nome) = LOWER(?)", (nome,))
-    resultado = cursor.fetchone()
+    nome = input('Digite o nome do produto que voce deseja remover: ')
+    resultado = servico.buscar_produto(nome)
 
     if not resultado:
-        conn.close()
         limpar_tela()
         print("produto nao encontrado!")
         time.sleep(tempo_de_espera)
@@ -139,54 +117,34 @@ def remover_estoque():
     limpar_tela()
     print('Produto encontrado!')
     print(f'Produto: {resultado[0]}')
-    print(f'Estoque atual: {resultado[1]}')
+    print(f'Estoque atual: {resultado[2]}')
     print()
 
     try:
         estoque = int(input('digite a quantidade que deseja remover: '))
     except ValueError:
-        conn.close()
         limpar_tela()
         print('Digite um valor válido!')
         time.sleep(tempo_de_espera)
         return
-
-    if estoque <= 0:
-        conn.close()
+    try:
+        atualizado = servico.remover_estoque(nome, estoque)
         limpar_tela()
-        print('A quantidade deve ser maior que zero!')
-        time.sleep(tempo_de_espera)
-        return
-
-    if resultado[1] < estoque:
-        conn.close()
+        print('estoque atualizado!')
+        print()
+        print(f"produto: {atualizado[0]}")
+        print(f"estoque: {atualizado[2]}")
+        print()
+    except ValueError as e:
         limpar_tela()
-        print('Estoque insuficiente!')
-        time.sleep(tempo_de_espera)
-        return
-
-    cursor.execute("UPDATE produtos SET quantidade = quantidade - ? WHERE LOWER(nome) = LOWER(?)",
-                   (estoque, nome))
-    conn.commit()
-    conn.close()
-
-    limpar_tela()
-    print('estoque atualizado!')
-    print()
-    print(f"produto: {resultado[0]}")
-    print(f"estoque: {resultado[1] - estoque}")
-    print()
-    time.sleep(tempo_de_espera)
+        print(e)
+    input("\nPressione Enter para voltar ao menu...")
 
 
 def valor_total():
-    conn, cursor = conexao()
-    cursor.execute("SELECT SUM(preco * quantidade) FROM produtos")
-    resultado = cursor.fetchone()
-    conn.close()
-
-    estoque_total = resultado[0] if resultado[0] is not None else 0
     limpar_tela()
+    estoque_total = servico.valor_total()
+
     print(f"Valor total do estoque: R${estoque_total:.2f}")
 
     input("\nPressione Enter para voltar ao menu...")
