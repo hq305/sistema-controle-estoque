@@ -14,7 +14,11 @@ def conexao():
 
 def criar_tabela():
     conn, cursor = conexao()
-    cursor.execute('CREATE TABLE IF NOT EXISTS produtos(nome TEXT, preco REAL, quantidade INTEGER)')
+    cursor.execute('''CREATE TABLE IF NOT EXISTS produtos(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nome TEXT,
+        preco REAL,
+        quantidade INTEGER)''')
     conn.commit()
     conn.close()
 
