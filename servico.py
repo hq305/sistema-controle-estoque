@@ -50,7 +50,7 @@ def cadastrar_produto(produto, preco, quantidade):
 def listar_produtos():
     conn, cursor = conexao()
     try:
-        cursor.execute("SELECT nome, preco, quantidade FROM produtos")
+        cursor.execute("SELECT nome, preco, quantidade, id FROM produtos")
         produtos_do_banco = cursor.fetchall()
         return produtos_do_banco
     finally:
@@ -61,7 +61,7 @@ def buscar_produto(nome):
     nome = nome.strip()
     conn, cursor = conexao()
     try:
-        cursor.execute('SELECT nome, preco, quantidade FROM produtos WHERE LOWER(nome) = LOWER(?)', (nome,))
+        cursor.execute('SELECT nome, preco, quantidade, id FROM produtos WHERE LOWER(nome) = LOWER(?)', (nome,))
         return cursor.fetchone()
     finally:
         conn.close()

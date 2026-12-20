@@ -36,7 +36,7 @@ def listar_produtos():
         print('Não tem produtos cadastrados')
     else:
         print('===== LISTA DE PRODUTOS =====\n')
-        for produto, preco, quantidade in produtos_do_banco:
+        for produto, preco, quantidade, _ in produtos_do_banco:
             print(f'Produto: {produto}')
             print(f'Preço: R${preco:.2f}')
             print(f'Quantidade: {quantidade}')
