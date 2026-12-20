@@ -40,7 +40,9 @@ def cadastrar_produto(produto, preco, quantidade):
         if cursor.fetchone():
             raise ValueError('Produto ja cadastrado')
         cursor.execute('INSERT INTO produtos (nome, preco, quantidade) VALUES (?, ?, ?)',(produto, preco, quantidade))
-        conn.commit()      
+        novo_id = cursor.lastrowid
+        conn.commit()
+        return novo_id      
     finally:
         conn.close()
 
