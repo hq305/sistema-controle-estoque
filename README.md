@@ -20,7 +20,6 @@ Faz parte dos meus estudos em Python e desenvolvimento de software. Ele começou
 - validação dos dados com Pydantic
 - documentação automática em `/docs`
 
-Por enquanto a API guarda os produtos em uma lista na memória. Quando o servidor reinicia, tudo some. Ela ainda não está ligada ao banco.
 
 ## Tecnologias
 
@@ -94,7 +93,7 @@ Separei o `servico.py` do menu para que a lógica não dependa de `input` e `pri
 - [x] menu no terminal com SQLite
 - [x] separar a lógica da interface
 - [x] API com CRUD de produtos em memória
-- [ ] ligar a API ao `servico.py` e ao banco, com `id` de verdade em cada produto
+- [x] ligar a API ao `servico.py` e ao banco, com `id` de verdade em cada produto
 - [ ] editar e excluir produtos também no menu
 - [ ] histórico de entradas e saídas e relatórios de estoque
 - [ ] login e níveis de permissão
