@@ -90,7 +90,7 @@ def deletar_produto(produto_id):
     try:
         cursor.execute('DELETE FROM produtos WHERE (id) = (?)', (produto_id,))
         if cursor.rowcount == 0:
-            raise ProdutoNaoEncontrado('Cliente não encontrado.')
+            raise ProdutoNaoEncontrado('Produto não encontrado.')
         conn.commit()
 
     finally:
